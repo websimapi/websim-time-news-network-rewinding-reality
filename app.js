@@ -23,6 +23,7 @@ const ui = {
   dark: document.getElementById("darkBtn"),
   reset: document.getElementById("resetBtn"),
   livePill: document.getElementById("live-pill"),
+  mobilePlay: document.getElementById("mobilePlayBtn"),
 };
 const captionsEl = document.createElement("div");
 captionsEl.className = "caption";
@@ -89,10 +90,17 @@ ui.yearRange.addEventListener("input", () => {
   ui.yearOut.textContent = `${state.targetYear}`;
 });
 
-ui.go.addEventListener("click", () => { running = true; loopTick(); ui.livePill.textContent = "REWIND"; });
-ui.pause.addEventListener("click", () => { running = false; ui.livePill.textContent = "PAUSED"; });
+function setRunning(next){
+  running = next;
+  ui.livePill.textContent = running ? "REWIND" : "PAUSED";
+  if (ui.mobilePlay) ui.mobilePlay.textContent = running ? "Pause" : "Play";
+  if (running) loopTick();
+}
+
+ui.go.addEventListener("click", () => { setRunning(true); });
+ui.pause.addEventListener("click", () => { setRunning(false); });
 ui.reset.addEventListener("click", () => {
-  running = false;
+  setRunning(false);
   state.pointerYear = currentYear;
   state.targetYear = currentYear;
   ui.yearRange.value = currentYear;
@@ -108,6 +116,7 @@ ui.reset.addEventListener("click", () => {
 ui.skip.addEventListener("click", async () => {
   await createAndPlaySegment(true);
 });
+if (ui.mobilePlay) ui.mobilePlay.addEventListener("click", () => setRunning(!running));
 
 function randPick(arr){ return arr[Math.floor(Math.random()*arr.length)]}
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v))}
@@ -297,15 +306,25 @@ setInterval(() => {
 document.addEventListener("keydown", (e) => {
   if (e.code === "Space") {
     e.preventDefault();
-    running = !running;
-    ui.livePill.textContent = running ? "REWIND" : "PAUSED";
-    if (running) loopTick();
-  } else if (e.key === "ArrowLeft") {
-    ui.yearRange.value = +ui.yearRange.value - 1;
-    ui.yearRange.dispatchEvent(new Event("input"));
-  } else if (e.key === "ArrowRight") {
-    ui.yearRange.value = +ui.yearRange.value + 1;
-    ui.yearRange.dispatchEvent(new Event("input"));
+    setRunning(!running);
+    if (e.key === "ArrowLeft") {
+      ui.yearRange.value = +ui.yearRange.value - 1;
+      ui.yearRange.dispatchEvent(new Event("input"));
+    } else if (e.key === "ArrowRight") {
+      ui.yearRange.value = +ui.yearRange.value + 1;
+      ui.yearRange.dispatchEvent(new Event("input"));
+    }
   }
 });
 
+const viewportEl = document.querySelector(".viewport");
+let tSX=0,tSY=0,tST=0;
+if (viewportEl) {
+  viewportEl.addEventListener("touchstart",(e)=>{const t=e.touches[0];tSX=t.clientX;tSY=t.clientY;tST=Date.now();},{passive:true});
+  viewportEl.addEventListener("touchend",(e)=>{
+    const dt=Date.now()-tST; const t=e.changedTouches[0];
+    const dx=(t.clientX - tSX), dy=Math.abs(t.clientY - tSY);
+    if (Math.abs(dx)>50 && dy<40){ ui.yearRange.value = +ui.yearRange.value + (dx>0? 5 : -5); ui.yearRange.dispatchEvent(new Event("input")); }
+    else if (Math.abs(dx)<10 && dy<10 && dt<250){ captionsEl.hidden = !captionsEl.hidden; }
+  },{passive:true});
+}
