@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Time News Network — Rewinding Reality</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <meta name="color-scheme" content="light dark">
+  <script type="importmap">
+  {
+    "imports": {
+      "dayjs": "https://esm.sh/dayjs@1.11.11",
+      "dayjs/plugin/relativeTime": "https://esm.sh/dayjs@1.11.11/plugin/relativeTime",
+      "dayjs/plugin/utc": "https://esm.sh/dayjs@1.11.11/plugin/utc",
+      "dayjs/plugin/timezone": "https://esm.sh/dayjs@1.11.11/plugin/timezone"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <div class="sig">TNN</div>
+        <div class="title">Time News Network</div>
+      </div>
+      <div class="now">
+        <span class="label">Airdate</span>
+        <span id="airdate" class="value">—</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage" aria-live="polite">
+        <div class="viewport">
+          <img id="segment-image" alt="Segment visual" />
+          <div class="overlay">
+            <div class="live-pill" id="live-pill">REWIND</div>
+            <div class="chyron">
+              <div class="ticker" id="ticker">—</div>
+              <div class="headline" id="headline">Press Go Live to begin the rewind.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="controls" aria-label="Controls">
+        <div class="control-row">
+          <button id="goBtn" class="primary">Go Live</button>
+          <button id="pauseBtn">Pause</button>
+          <button id="skipBtn">Skip</button>
+        </div>
+
+        <div class="control-row">
+          <label class="stack">
+            <span>Rewind speed</span>
+            <input id="speedRange" type="range" min="0.25" max="4" step="0.25" value="1" />
+          </label>
+          <output id="speedOut">1×</output>
+        </div>
+
+        <div class="control-row">
+          <label class="stack">
+            <span>Target year</span>
+            <input id="yearRange" type="range" min="-10000" max="new Date().getFullYear()" step="1" />
+          </label>
+          <output id="yearOut">—</output>
+        </div>
+
+        <div class="control-row">
+          <label class="stack">
+            <span>Voice</span>
+            <select id="voiceSelect">
+              <option value="en-male">Anchor (EN Male)</option>
+              <option value="en-female">Anchor (EN Female)</option>
+              <option value="fr-female">FR Female</option>
+              <option value="de-male">DE Male</option>
+              <option value="es-female">ES Female</option>
+            </select>
+          </label>
+          <label class="stack">
+            <span>Audio</span>
+            <input id="volumeRange" type="range" min="0" max="1" step="0.05" value="0.9" />
+          </label>
+        </div>
+
+        <div class="control-row">
+          <button id="toggleCCBtn">Toggle Captions</button>
+          <button id="darkBtn">Toggle Theme</button>
+          <button id="resetBtn">Reset</button>
+        </div>
+
+        <details class="log" open>
+          <summary>Segment Log</summary>
+          <ol id="logList" aria-live="polite"></ol>
+        </details>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
